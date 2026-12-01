@@ -2,6 +2,7 @@ package org.ayushmishra.ecommerce.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -31,10 +32,27 @@ public class SecurityConfig {
                 )
 
                 .authorizeHttpRequests(auth -> auth
+
+                        // anyone can register and login
                         .requestMatchers(
                                 "/api/auth/register",
                                 "/api/auth/login"
                         ).permitAll()
+
+                        //Both roles can view products
+                        .requestMatchers(HttpMethod.GET,"/api/products/**")
+                        .hasAnyRole("USER", "ADMIN")
+
+                        // Only Admins can modify products
+                        .requestMatchers(HttpMethod.POST,"/api/products/**")
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.PUT,"/api/products/**")
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.DELETE,"/api/products/**")
+                        .hasRole("ADMIN")
+
                         .anyRequest().authenticated()
                 )
 

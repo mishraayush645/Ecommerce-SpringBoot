@@ -34,7 +34,7 @@ public class ProductMapper {
 
     // Fear is just evolutionary intelligence
 
-    // Some me a species that's fearless and i will show u something on extinction list
+    // Tell me a species that's fearless and i will show u something on extinction list
 
 
 }
