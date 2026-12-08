@@ -17,6 +17,8 @@ import java.util.Optional;
 @Service
 public class ProductService {
 
+    // write which methods are for admin and which for user and their logic and why each method is there
+
     private ProductRepository productRepository;
 
 

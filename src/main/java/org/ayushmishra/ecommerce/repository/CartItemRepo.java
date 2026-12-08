@@ -1,5 +1,6 @@
 package org.ayushmishra.ecommerce.repository;
 
+import org.ayushmishra.ecommerce.entity.CartEntity;
 import org.ayushmishra.ecommerce.entity.CartItemEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -10,5 +11,9 @@ public interface CartItemRepo extends JpaRepository<CartItemEntity,Long> {
 
     List<CartItemEntity> findByCartId(Long cartId);
 
-    Optional<CartItemEntity> findByCartAndProduct(Long cartId, Long productId);
+    Optional<CartItemEntity> findByCartAndProductId(Long cartId, Long productId);
+
+    List<CartItemEntity> findByCart(CartEntity cart);
+
+
 }

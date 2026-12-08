@@ -16,6 +16,12 @@ import org.ayushmishra.ecommerce.repository.UserRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
+
 @Service
 public class CartService {
     private final CartEntity cart;
@@ -57,7 +63,7 @@ public class CartService {
                 });
 
         // 4.check if product already exists in cart
-        CartItemEntity item = cartItemRepo.findByCartAndProduct(cart.getId(), product.getId()).orElse(null);
+        CartItemEntity item = cartItemRepo.findByCartAndProductId(cart.getId(), product.getId()).orElse(null);
 
         // 5.update quantity or create new item
         if(item != null){
@@ -74,7 +80,89 @@ public class CartService {
         // 6. save and return an updates cart
 
         return cartMapper.mapToCartResponse(cart);
+    }
 
+    @Transactional//(readOnly = true)
+    public CartResponse getCart(Long userId){
+
+        CartEntity cart = cartRepository.findByUserId(userId).orElse(null);
+
+        if(cart == null){
+            return new CartResponse(null,
+                    new ArrayList<>(),
+                    BigDecimal.ZERO);
+
+        }
+
+        List<CartItemEntity> items = cartItemRepo.findByCart(cart);
+
+        cart.setItems(items);
+
+        return cartMapper.mapToCartResponse(cart);
 
     }
+
+    @Transactional
+    public CartResponse updateQuantity(Long userId, Long productId, int quantity){
+
+        // Logic
+
+        if(quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than zero");
+        }
+
+        CartEntity cart = cartRepository.findByUserId(userId).orElseThrow(() ->
+                new RuntimeException("Cart Not Found"));
+
+        CartItemEntity item = cartItemRepo.findByCartAndProductId(cart.getId(), productId).orElseThrow(() ->
+                new RuntimeException("Product Not Found in Cart"));
+
+        ProductEntity product = item.getProduct();
+
+        if(quantity > product.getStock()){
+            throw new RuntimeException("Insufficient Stock");
+
+        }
+
+        item.setQuantity(quantity);
+
+        return cartMapper.mapToCartResponse(cart);
+    }
+
+    @Transactional
+    public CartResponse removeItem(Long userId, Long productId){
+        CartEntity cart = cartRepository.findByUserId(userId).orElseThrow(() ->
+                new RuntimeException("Cart Not Found"));
+
+        CartItemEntity item = cartItemRepo.findByCartAndProductId(cart.getId(), productId).orElseThrow(() ->
+                new RuntimeException("Product Not Found In Cart"));
+
+        cartItemRepo.delete(item);
+
+        List<CartItemEntity> items = cartItemRepo.findByCart(cart);
+
+        cart.setItems(items);
+
+        return cartMapper.mapToCartResponse(cart);
+    }
+
+    @Transactional
+    public void clearCart(Long userId){
+        CartEntity cart = cartRepository.findByUserId(userId).orElseThrow(() ->
+                new RuntimeException("Cart Not Found"));
+
+        cartItemRepo.deleteAll(cartItemRepo.findByCart(cart));
+
+        cart.getItems().clear();
+    }
+
+    public BigDecimal calculateTotal(CartEntity cart){
+        return cart.getItems().stream().map(item ->
+                BigDecimal.valueOf(item.getProduct().getPrice()).
+                multiply(BigDecimal.valueOf(item.getQuantity())))
+                .reduce(BigDecimal.ZERO,BigDecimal::add);
+
+    }
+
+
 }
