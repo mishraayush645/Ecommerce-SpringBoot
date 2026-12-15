@@ -5,7 +5,7 @@ import lombok.Data;
 
 @Data
 @AllArgsConstructor
-public class AuthResponse {
+public class AuthResponse { // consider this as RegisterResponse
 
     private Long id;
     private String name;

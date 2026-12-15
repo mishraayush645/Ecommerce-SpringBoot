@@ -13,6 +13,7 @@ import org.ayushmishra.ecommerce.repository.CartItemRepo;
 import org.ayushmishra.ecommerce.repository.CartRepository;
 import org.ayushmishra.ecommerce.repository.ProductRepository;
 import org.ayushmishra.ecommerce.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
@@ -24,8 +25,8 @@ import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
 
 @Service
 public class CartService {
-    private final CartEntity cart;
-    private final CartItemEntity cartItem;
+//    private final CartEntity cart; // Entity ko inject krwane ke jarurat nhe hai
+//    private final CartItemEntity cartItem; // seridhe repo se aa jayengi ye
     private final CartMapper cartMapper;
 
     private final CartRepository cartRepository;
@@ -34,9 +35,9 @@ public class CartService {
     private final UserRepository userRepository;
 
 
-    CartService(CartEntity cart, CartItemEntity cartItem, CartMapper cartMapper, CartRepository cartRepository, CartItemRepo cartItemRepo, ProductRepository productRepository, UserRepository userRepository){
-        this.cart = cart;
-        this.cartItem = cartItem;
+    // @Autowired
+    CartService(CartMapper cartMapper, CartRepository cartRepository, CartItemRepo cartItemRepo, ProductRepository productRepository, UserRepository userRepository){
+
         this.cartMapper = cartMapper;
         this.cartRepository = cartRepository;
         this.cartItemRepo = cartItemRepo;
