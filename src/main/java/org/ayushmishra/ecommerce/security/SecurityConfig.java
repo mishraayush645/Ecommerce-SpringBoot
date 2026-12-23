@@ -39,7 +39,10 @@ public class SecurityConfig {
                                 "/api/auth/login"
                         ).permitAll()
 
-                        //Both roles can view products
+                        .requestMatchers("/api/cart").authenticated()
+                        .requestMatchers("/api/cart/**").authenticated()
+
+                                //Both roles can view products
                         .requestMatchers(HttpMethod.GET,"/api/products/**")
                         .hasAnyRole("USER", "ADMIN")
 

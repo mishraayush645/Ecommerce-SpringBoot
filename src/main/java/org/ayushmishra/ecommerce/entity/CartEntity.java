@@ -17,7 +17,7 @@ public class CartEntity {
 
     @OneToOne
     @JoinColumn(name = "user_id",nullable = false, unique = true)
-    private UserEntity user;
+    private UserEntity user; // user_id is a foreign key in carts table
 
     @OneToMany(
             mappedBy = "cart",

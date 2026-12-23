@@ -64,7 +64,7 @@ public class CartService {
                 });
 
         // 4.check if product already exists in cart
-        CartItemEntity item = cartItemRepo.findByCartAndProductId(cart.getId(), product.getId()).orElse(null);
+        CartItemEntity item = cartItemRepo.findByCartAndProductId(cart, product.getId()).orElse(null);
 
         // 5.update quantity or create new item
         if(item != null){
@@ -79,28 +79,24 @@ public class CartService {
         cartItemRepo.save(item);
 
         // 6. save and return an updates cart
-
         return cartMapper.mapToCartResponse(cart);
     }
 
     @Transactional//(readOnly = true)
-    public CartResponse getCart(Long userId){
+    public CartResponse getCart(Long userId) {
 
-        CartEntity cart = cartRepository.findByUserId(userId).orElse(null);
+        CartEntity cart = cartRepository.findByUserId(userId)
+                .orElse(null);
 
-        if(cart == null){
-            return new CartResponse(null,
+        if (cart == null) {
+            return new CartResponse(
+                    null,
                     new ArrayList<>(),
-                    BigDecimal.ZERO);
-
+                    BigDecimal.ZERO
+            );
         }
 
-        List<CartItemEntity> items = cartItemRepo.findByCart(cart);
-
-        cart.setItems(items);
-
         return cartMapper.mapToCartResponse(cart);
-
     }
 
     @Transactional
@@ -115,7 +111,7 @@ public class CartService {
         CartEntity cart = cartRepository.findByUserId(userId).orElseThrow(() ->
                 new RuntimeException("Cart Not Found"));
 
-        CartItemEntity item = cartItemRepo.findByCartAndProductId(cart.getId(), productId).orElseThrow(() ->
+        CartItemEntity item = cartItemRepo.findByCartAndProductId(cart, productId).orElseThrow(() ->
                 new RuntimeException("Product Not Found in Cart"));
 
         ProductEntity product = item.getProduct();
@@ -131,18 +127,22 @@ public class CartService {
     }
 
     @Transactional
-    public CartResponse removeItem(Long userId, Long productId){
-        CartEntity cart = cartRepository.findByUserId(userId).orElseThrow(() ->
-                new RuntimeException("Cart Not Found"));
+    public CartResponse removeItem(Long userId, Long productId) {
 
-        CartItemEntity item = cartItemRepo.findByCartAndProductId(cart.getId(), productId).orElseThrow(() ->
-                new RuntimeException("Product Not Found In Cart"));
+        CartEntity cart = cartRepository.findByUserId(userId)
+                .orElseThrow(() ->
+                        new RuntimeException("Cart not found"));
 
-        cartItemRepo.delete(item);
+        CartItemEntity item = cartItemRepo
+                .findByCartAndProductId(cart, productId)
+                .orElseThrow(() ->
+                        new RuntimeException("Item not found"));
 
-        List<CartItemEntity> items = cartItemRepo.findByCart(cart);
+        cart.getItems().removeIf(
+                cartItem -> cartItem.getId().equals(item.getId())
+        );
 
-        cart.setItems(items);
+        item.setCart(null);
 
         return cartMapper.mapToCartResponse(cart);
     }
@@ -157,6 +157,7 @@ public class CartService {
         cart.getItems().clear();
     }
 
+    /*
     public BigDecimal calculateTotal(CartEntity cart){
         return cart.getItems().stream().map(item ->
                 BigDecimal.valueOf(item.getProduct().getPrice()).
@@ -164,6 +165,8 @@ public class CartService {
                 .reduce(BigDecimal.ZERO,BigDecimal::add);
 
     }
+
+     */
 
 
 }
